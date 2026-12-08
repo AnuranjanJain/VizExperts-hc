@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VizExpert | Measurement architecture</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header class="top"><a class="brand" href="/">VizExpert</a><nav aria-label="Workspace"><a href="/">Inspection</a><a aria-current="page" href="/architecture">Measurement architecture</a></nav></header>
+<main class="shell arch">
+<h1>From presence to measurement</h1>
+<p>Proposed architecture for checking where a part sits and whether its dimensions match engineering tolerances.</p>
+<section><h2>Measurement pipeline</h2>
+<ol class="pipeline"><li>Metric CAD and fixture datums</li><li>Calibrated camera and pose</li><li>Observed part geometry</li><li>Tolerance decision and evidence</li></ol>
+<ol>
+<li><strong>Baseline.</strong> Import metric CAD, stable instance IDs, datum definitions and drawing tolerances. Calibrate intrinsics and distortion with a traceable target. Verify camera-to-fixture coordinates before inspection.</li>
+<li><strong>Register.</strong> Estimate camera pose from fixed fixture or assembly datums using calibrated 3D-to-2D correspondences. Check independent landmark residuals. Re-capture if the pose check fails.</li>
+<li><strong>Localize.</strong> Render expected visible instances and depth at the estimated pose. Independently detect the real part edges and match instances one-to-one by family and geometry. Search outside the nominal footprint for shifted parts. Report occlusion or ambiguous matches for review.</li>
+<li><strong>Measure.</strong> Intersect camera rays with the calibrated work plane for a center, orientation or hole diameter. Fit circles or lines to the observed edge points. Use calibrated stereo, multiple views, or a depth sensor for part height and other out-of-plane measurements.</li>
+<li><strong>Decide.</strong> Estimate uncertainty from calibration, pose, edge fitting and repeatability. Pass when the uncertainty interval lies wholly within tolerance. Fail when it lies wholly outside. Request verification where intervals overlap a tolerance boundary.</li>
+</ol></section>
+<section><h2>Example output for one hole</h2><p>Illustrative values only. The fitted center is 0.18 mm from nominal and the diameter is 10.06 mm ± 0.04 mm. A diameter tolerance of 9.90–10.10 mm contains the measured interval of 10.02–10.10 mm. Store the outline, camera calibration version, units, and uncertainty alongside the result.</p></section>
+<section><h2>Qualification</h2><p>Compare measurements with independently gauged parts. Repeat across fixtures, cameras, operators and lighting. Record bias, repeatability, registration residuals and cases requiring a new view. The supplied image-only demo reports visual evidence. Metric verification needs calibrated captures and engineering tolerances.</p></section>
+</main></body></html>

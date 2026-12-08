@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Inspect assembly parts against CAD and review the visual evidence.">
+<title>VizExpert | Assembly inspection</title>
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/ui.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to inspection</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9m-4-6.5 4 2.25"/></svg></span>VizExpert</a>
+  <nav aria-label="Workspace"><a aria-current="page" href="/">Inspection</a><a href="/architecture">Measurement architecture</a></nav>
+  <button id="upload-open" type="button">Inspect your files</button>
+</header>
+<main id="main" class="shell">
+  <div class="intro">
+    <div><h1>Assembly inspection</h1><p id="case-note">Loading inspection samples…</p></div>
+    <button id="export" type="button" disabled>Export report</button>
+  </div>
+  <p id="feedback" role="status" class="feedback" hidden></p>
+  <div id="workspace" hidden>
+    <div class="casebar">
+      <div class="case-field"><label for="case">Sample case</label><select id="case"></select></div>
+      <div class="align" id="alignment"></div>
+      <div class="tools" aria-label="Image controls">
+        <label class="switch"><input type="checkbox" id="overlay" checked> Part outlines</label>
+        <button id="minus" type="button" aria-label="Zoom out">−</button>
+        <button id="plus" type="button" aria-label="Zoom in">+</button>
+        <button id="reset" type="button">Reset view</button>
+      </div>
+    </div>
+    <div class="inspection">
+      <section class="image-pair" aria-label="Assembly comparison">
+        <figure><figcaption>Inspected photo <span>Real assembly</span></figcaption><canvas id="photo" role="img" aria-label="Inspected assembly with expected part positions"></canvas></figure>
+        <figure><figcaption>CAD expectation <span>Stencil overlay</span></figcaption><canvas id="cad" role="img" aria-label="CAD assembly with part outlines"></canvas></figure>
+      </section>
+      <aside class="parts" aria-labelledby="parts-title">
+        <div class="part-head"><h2 id="parts-title">Part list</h2><span id="total"></span></div>
+        <label class="sr-only" for="filter">Filter by verdict</label><select id="filter"><option value="all">All verdicts</option><option value="absent">Absent</option><option value="review">Review</option><option value="present">Present</option><option value="unverified">Unverified</option></select>
+        <ul id="part-list"></ul>
+      </aside>
+      <section class="evidence" aria-labelledby="evidence-title">
+        <div class="evidence-head">
+          <div id="selection" aria-live="polite"><h2 id="evidence-title">Part evidence</h2><p id="reason"></p></div>
+          <span id="verdict" class="badge" role="status"></span>
+        </div>
+        <div class="crops">
+          <figure><figcaption>CAD expectation</figcaption><canvas id="crop-cad" role="img" aria-label="Selected CAD region"></canvas><p class="no-crop" hidden></p></figure>
+          <figure><figcaption>Known-good photo</figcaption><canvas id="crop-reference" role="img" aria-label="Selected reference region"></canvas><p class="no-crop" hidden></p></figure>
+          <figure><figcaption>Inspected photo</figcaption><canvas id="crop-photo" role="img" aria-label="Selected region in the inspected photo"></canvas><p class="no-crop" hidden></p></figure>
+        </div>
+        <div class="readout" id="readout"></div>
+      </section>
+    </div>
+    <section class="challenge" id="challenge" aria-labelledby="challenge-title">
+      <div><h2 id="challenge-title">Same part. Three outcomes.</h2><p>Compare the upper-right fastener across the supplied front cases.</p></div>
+      <div id="challenge-cases"></div>
+    </section>
+  </div>
+</main>
+<dialog id="upload-dialog" aria-labelledby="upload-title">
+  <div class="dialog-head"><h2 id="upload-title">Inspect your files</h2><button type="button" id="upload-close">Close</button></div>
+  <form id="upload-form">
+    <p>Use files from the same CAD view. The mask must use integer stencil IDs.</p>
+    <div class="files">
+      <label>Real photo <input type="file" name="real" accept=".jpg,.jpeg,.png" required></label>
+      <label>CAD image <input type="file" name="cad" accept=".png,.jpg,.jpeg" required></label>
+      <label>Part mask <input type="file" name="mask" accept=".png,.bmp" required></label>
+      <label>Part map <input type="file" name="parts" accept=".json" required></label>
+      <label>Known-good photo (optional) <input type="file" name="reference" accept=".jpg,.jpeg,.png"></label>
+    </div>
+    <label for="mode">Alignment</label>
+    <select name="mode" id="mode"><option value="aligned">Images already aligned</option><option value="auto">Automatic from reference</option><option value="manual">Manual planar landmarks</option></select>
+    <div id="landmark-input" hidden>
+      <label for="points">Landmarks as JSON pixel coordinates</label>
+      <textarea id="points" name="points" rows="3" aria-describedby="landmark-help"></textarea>
+      <p id="landmark-help">Provide six rows of [photo x, photo y, CAD x, CAD y]. Use four widely spaced points on one face and two independent points to check the fit.</p>
+    </div>
+    <p id="upload-error" role="alert"></p>
+    <button class="primary" id="run" type="submit">Run inspection</button>
+  </form>
+</dialog>
+</body>
+</html>
