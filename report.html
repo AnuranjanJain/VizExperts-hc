@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>VizExpert | Assembly inspection</title>
+<style>
+body{background:#10161e;color:#ecf3fa;font:15px system-ui;margin:3vw}h1{font-size:26px}main{display:grid;grid-template-columns:1fr 1fr;gap:16px}canvas{width:100%;background:black;border-radius:8px}button{background:#233040;color:inherit;border:1px solid #425368;padding:9px 14px;border-radius:6px;cursor:pointer;margin:3px}button.active{border-color:white}section{display:flex;flex-wrap:wrap}small,p{color:#afc0ce}article{min-width:0}@media(max-width:700px){main{display:block}button{overflow-wrap:anywhere;max-width:100%}}
+</style>
+<small>VIZEXPERT &nbsp; / &nbsp; ASSEMBLY INSPECTION</small>
+<h1 id="title"></h1><div id="filters"></div>
+<main><article><h3>Real photo</h3><canvas></canvas></article><article><h3>CAD reference</h3><canvas></canvas></article></main>
+<p>Colors show estimates at projected CAD locations. Select a part to zoom in. Unverified parts have too little visible mask area to locate.</p>
+<h3 id="detail">All visible parts</h3><section></section>
+<script>
+const data=__DATA__;
+const colors={present:'#39e7ac',absent:'#ff555e',review:'#ffc459',unverified:'#adbaca'};
+const get=s=>document.querySelector(s);
+get('#title').textContent=data.name;
+async function load(src,fmt='jpeg'){
+ return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Invalid image'));img.src='data:image/'+fmt+';base64,'+src;});
+}
+async function start(){
+ const views=await Promise.all([load(data.photo),load(data.cad)]);
+ const layers=await Promise.all(data.layers.map(async(src,i)=>{
+  if(!src)return null;
+  const img=await load(src,'png'), c=document.createElement('canvas');
+  c.width=img.width;c.height=img.height;
+  const ctx=c.getContext('2d');ctx.drawImage(img,0,0,...data.size);
+  const pixels=ctx.getImageData(0,0,c.width,c.height);
+  for(let j=0;j<pixels.data.length;j+=4)pixels.data[j+3]=pixels.data[j];
+  ctx.putImageData(pixels,0,0);ctx.globalCompositeOperation='source-in';
+  ctx.fillStyle=colors[data.rows[i].status];ctx.fillRect(0,0,c.width,c.height);return c;
+ }));
+ function draw(filter,part){
+  document.querySelectorAll('canvas').forEach((c,k)=>{
+   const img=views[k],ctx=c.getContext('2d');
+   c.width=1400;c.height=1050;
+   let scale=c.width/data.size[0],x=0,y=0;
+   if(part?.bounds){
+    const [l,t,r,b]=part.bounds;
+    scale=Math.min(800/(r-l),600/(b-t));
+    x=700-scale*(l+r)/2;y=525-scale*(t+b)/2;
+   }
+   ctx.setTransform(scale,0,0,scale,x,y);ctx.drawImage(img,0,0,...data.size);
+   data.rows.forEach((row,i)=>{
+    if(!layers[i] || (part && row!==part) || (filter && row.status!==filter))return;
+    const [l,t,r,b]=row.bounds;
+    ctx.globalAlpha=row.status==='present'?.25:.58;ctx.drawImage(layers[i],l,t);ctx.globalAlpha=1;
+    if(row.status!=='present'||part){
+     ctx.strokeStyle=colors[row.status];ctx.lineWidth=4/scale;ctx.strokeRect(l,t,r-l,b-t);
+    }
+   });
+  });
+  get('#detail').textContent=part?part.name+' · '+part.status+' · '+part.reason:filter||'All visible parts';
+ }
+ function button(parent,label,color,action){
+  const b=document.createElement('button');b.textContent=label;b.style.color=color;
+  b.onclick=()=>{document.querySelectorAll('button').forEach(el=>el.classList.remove('active'));b.classList.add('active');action()};
+  get(parent).append(b);
+ }
+ button('#filters','All','white',()=>draw());
+ for(const [status,color] of Object.entries(colors)){
+  const rows=data.rows.filter(r=>r.status===status);
+  button('#filters',status+'  '+rows.length,color,()=>draw(status));
+  for(const row of rows)button('section',row.id+' · '+row.name,color,()=>draw(null,row));
+ }
+ draw();
+}
+start().catch(e=>get('#detail').textContent='Could not render images. '+e.message);
+</script>
