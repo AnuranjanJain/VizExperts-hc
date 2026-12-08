@@ -1,0 +1,7 @@
+{
+  "intact": {"present": [10, 24, 25], "note": "All three heads or washer regions have visible hardware. Baseline is assumed intact for demo."},
+  "missing": {"absent": [10, 24], "note": "The expected upper-right washer and head are replaced by a smooth patch."},
+  "changed": {"review": [10, 24], "note": "The upper-right assembly still has prominent head and ring detail, with a visibly changed orientation or appearance."},
+  "obscured": {"review": [25], "note": "The upper-left center looks covered. The surviving outer geometry is insufficient to prove physical removal."},
+  "side": {"review": [30, 31], "present": [28, 29], "note": "The top locations look like holes and the bottom bolt heads are visible. The input has no known-good side photo."}
+}
